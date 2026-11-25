@@ -677,8 +677,8 @@ class StorageModuleImpl : public LogosModuleContext {
     /// tears the module down.
     ///
     /// The method is asynchronous: it calls unloadFinished() once the
-    /// context is destroyed. When the stop or the destroy fails, it does not
-    /// call it.
+    /// unload ends. When the stop or the destroy fails, it logs the error
+    /// and calls it too.
     LogosShutdown aboutToUnload() override;
 
   private:
@@ -692,7 +692,7 @@ class StorageModuleImpl : public LogosModuleContext {
     std::thread unloadThread;
 
     StdLogosResult destroyContext();
-    bool unload();
+    void unload();
 
     /// The configuration saved by init(): in the persistence directory, or in
     /// `~/.logos_storage` when a version before 5 saved it.

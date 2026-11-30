@@ -1302,14 +1302,14 @@
       "locked": {
         "lastModified": 1796045714,
         "narHash": "sha256-y7wBqMbqFf6j+V2vOGg/H+PbHeUxy8ybWpgLRwWamx0=",
-        "ref": "refs/tags/v0.6.0-rc2",
+        "ref": "refs/tags/v0.6.0",
         "rev": "e614fea314da7502c26bff765eb5a69e4c95e4a6",
         "revCount": 1023,
         "type": "git",
         "url": "https://github.com/logos-storage/logos-storage-nim"
       },
       "original": {
-        "ref": "refs/tags/v0.6.0-rc2",
+        "ref": "refs/tags/v0.6.0",
         "type": "git",
         "url": "https://github.com/logos-storage/logos-storage-nim"
       }

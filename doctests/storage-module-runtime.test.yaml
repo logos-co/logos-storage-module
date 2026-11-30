@@ -485,6 +485,20 @@ sections:
         expect_contains:
           - '"success":true'
 
+      - title: "Start a new node"
+        text: |
+          The daemon also stops and destroys a running node when it shuts down.
+          To check it, we start a new node and don't call `stop` or `destroy`:
+        run: |
+          set -eu
+          ./logosctl/bin/logosctl --config-dir ./session call storage_module init @config.json
+          ./logosctl/bin/logosctl --config-dir ./session call storage_module start
+          sleep 5
+        code_block: |
+          logosctl --config-dir ./session call storage_module init @config.json
+          logosctl --config-dir ./session call storage_module start
+          sleep 5
+
       - title: "Stop the daemon"
         text: "Shut the daemon down cleanly:"
         run: "./logosctl/bin/logosctl --config-dir ./session stop"
@@ -502,3 +516,17 @@ sections:
         code_block: "logosctl --config-dir ./session status"
         expect_contains:
           - '"status":"not_running"'
+
+      - title: "Confirm the node was stopped and destroyed"
+        text: |
+          `init` starts a new `storage.log`, so it holds only the last node.
+          The node logs `Stopping Storage node` when the stop begins.
+          The destroy stops the node again and logs `Storage is not started`,
+          because the first stop is complete:
+        run: |
+          set -eu
+          grep "Stopping Storage node" storage-data/storage.log
+          grep "Storage is not started" storage-data/storage.log
+        code_block: |
+          grep "Stopping Storage node" storage-data/storage.log
+          grep "Storage is not started" storage-data/storage.log

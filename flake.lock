@@ -1300,16 +1300,16 @@
         "nixpkgs-windows": "nixpkgs-windows_18"
       },
       "locked": {
-        "lastModified": 1795738486,
-        "narHash": "sha256-41Su2Q/pa5l2Vmc3jSWfLvBBwsL1/DhWuRddenXlXZA=",
-        "ref": "refs/tags/v0.6.0-rc1",
-        "rev": "d75811d8facde584653620878191df7812d80928",
-        "revCount": 1022,
+        "lastModified": 1796045714,
+        "narHash": "sha256-y7wBqMbqFf6j+V2vOGg/H+PbHeUxy8ybWpgLRwWamx0=",
+        "ref": "refs/tags/v0.6.0-rc2",
+        "rev": "e614fea314da7502c26bff765eb5a69e4c95e4a6",
+        "revCount": 1023,
         "type": "git",
         "url": "https://github.com/logos-storage/logos-storage-nim"
       },
       "original": {
-        "ref": "refs/tags/v0.6.0-rc1",
+        "ref": "refs/tags/v0.6.0-rc2",
         "type": "git",
         "url": "https://github.com/logos-storage/logos-storage-nim"
       }

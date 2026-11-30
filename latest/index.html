@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Logos Storage Module &#8212; Logos Storage Module 3.1.0-rc1 documentation</title>
+    <title>Logos Storage Module &#8212; Logos Storage Module 3.1.0-rc2 documentation</title>
   
   
   
@@ -39,14 +39,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="_static/documentation_options.js?v=6b0e11ad"></script>
+    <script src="_static/documentation_options.js?v=5cf69bc7"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.1';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://logos-co.github.io/logos-storage-module/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.1.0-rc1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.1.0-rc2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -57,7 +57,7 @@
     <link rel="next" title="API Reference" href="api_reference.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="3.1.0-rc1" />
+  <meta name="docsearch:version" content="3.1.0-rc2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -133,7 +133,7 @@
     <img src="_static/logos-logo-dark.png" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">Storage Module 3.1.0-rc1</p>
+    <p class="title logo__title">Storage Module 3.1.0-rc2</p>
   
 </a></div>
     
@@ -739,40 +739,8 @@ originally asked.</p>
 </div>
 <p>Set <code class="docutils literal notranslate"><span class="pre">mix-enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. The node finds the Mix relays and the DHT proxies
 through service discovery.</p>
-<p>You can also add your own relays and proxies to the ones the node finds:</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mix-enabled</span></code></p></td>
-<td><p>Turn Mix on (default <code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dht-mix-proxy</span></code></p></td>
-<td><p>Peer records (SPRs) used as proxy destinations for lookups.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mix-pool</span></code></p></td>
-<td><p>Path to a JSON file listing the Mix relays.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mix-pool-json</span></code></p></td>
-<td><p>The relay list as inline JSON. Takes precedence over <code class="docutils literal notranslate"><span class="pre">mix-pool</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Example:</p>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">  </span><span class="nt">"mix-enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"mix-pool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/path/to/mix-pool.json"</span>
-<span class="p">}</span>
-</pre></div>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">loadConfigOrDefault</span></code> removes <code class="docutils literal notranslate"><span class="pre">dht-mix-proxy</span></code> and <code class="docutils literal notranslate"><span class="pre">mix-pool-json</span></code> from a configuration saved by a version
+before 6.</p>
 <p><code class="docutils literal notranslate"><span class="pre">loadConfigOrDefault</span></code> sets <code class="docutils literal notranslate"><span class="pre">mix-enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code> on a configuration saved by an older version unless it is
 explicitly disabled or a custom bootstrap node list is used.</p>
 <p>Once Mix is enabled, downloads and DHT queries can then be tunneled over it by setting

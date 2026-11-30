@@ -9,6 +9,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 // No extern "C" here: the header has its own, and it pulls in the C runtime.
@@ -61,10 +62,7 @@ class StorageModuleImpl : public LogosModuleContext {
     ///     "net-privkey": "key",
     ///     "bootstrap-node": [],
     ///     "network": "logos.test",
-    ///     "dht-mix-proxy": [],
     ///     "mix-enabled": false,
-    ///     "mix-pool": "",
-    ///     "mix-pool-json": "",
     ///     "max-peers": 160,
     ///     "num-threads": 0,
     ///     "agent-string": "Logos Storage",
@@ -678,7 +676,9 @@ class StorageModuleImpl : public LogosModuleContext {
     /// Stop the node and destroy the context before the host
     /// tears the module down.
     ///
-    /// The method is synchronous.
+    /// The method is asynchronous: it calls unloadFinished() once the
+    /// unload ends. When the stop or the destroy fails, it logs the error
+    /// and calls it too.
     LogosShutdown aboutToUnload() override;
 
   private:
@@ -689,7 +689,10 @@ class StorageModuleImpl : public LogosModuleContext {
     std::atomic<bool> nodeRunning{false};
     std::atomic<bool> nodeBusy{false};
 
+    std::thread unloadThread;
+
     StdLogosResult destroyContext();
+    void unload();
 
     /// The configuration saved by init(): in the persistence directory, or in
     /// `~/.logos_storage` when a version before 5 saved it.

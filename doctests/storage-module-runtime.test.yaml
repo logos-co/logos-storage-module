@@ -54,9 +54,9 @@ sections:
       a daemon - it brings in the whole module-runtime stack we need.
     steps:
       - title: "Build the CLI"
-        run: "nix build 'github:logos-co/logos-logoscore-cli?ref=0.3.2#ctl' --out-link ./logosctl"
+        run: "nix build 'github:logos-co/logos-logoscore-cli?ref=0.4.0#ctl' --out-link ./logosctl"
         code_block: |
-          nix build 'github:logos-co/logos-logoscore-cli?ref=0.3.2#ctl' --out-link ./logosctl
+          nix build 'github:logos-co/logos-logoscore-cli?ref=0.4.0#ctl' --out-link ./logosctl
         check_file: "logosctl/bin/logosctl"
         post_text: |
           The build produces `logosctl/bin/logosctl` plus bundled runtime libraries
@@ -127,23 +127,10 @@ sections:
     steps:
       - title: "Start the daemon"
         text: |
-          The module reads and saves its configuration in
-          `$HOME/.logos_storage/config.json`, and `logosctl` starts a storage
-          node with the saved configuration. The tutorial starts the daemon with
-          `HOME` set to `./home` to leave any existing configuration untouched.
-          We save a configuration without `network` first, so the node that
-          the daemon starts doesn't join the public network.
-
           Start logosctl in daemon mode in the background, capturing output to
           `logs.txt`:
-        run: |
-          mkdir -p home/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home/.logos_storage/config.json
-          sh -c 'HOME="$PWD/home" ./logosctl/bin/logosctl --config-dir ./session -D > logs.txt 2>&1 &'
-        code_block: |
-          mkdir -p home/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home/.logos_storage/config.json
-          HOME="$PWD/home" logosctl --config-dir ./session -D > logs.txt &
+        run: "sh -c './logosctl/bin/logosctl --config-dir ./session -D > logs.txt 2>&1 &'"
+        code_block: "logosctl --config-dir ./session -D > logs.txt &"
         post_text: |
           The `-D` flag starts the daemon. The client subcommands below connect to
           this running process via the config written under `./session/`.
@@ -194,25 +181,6 @@ sections:
           - "version"
           - "uploadUrl"
           - "space"
-
-      - title: "Stop and destroy the node the daemon started"
-        text: |
-          The next steps call `init` themselves, and `init` needs a module with
-          no node.
-        run: |
-          set -eu
-          sleep 5
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module stop
-          sleep 2
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module destroy \
-            | jq -e '.result | .error, .success'
-        code_block: |
-          sleep 5
-          logosctl --config-dir ./session call storage_module stop
-          sleep 2
-          logosctl --config-dir ./session call storage_module destroy
-        expect_contains:
-          - "true"
 
       - title: "Write the node configuration"
         text: |

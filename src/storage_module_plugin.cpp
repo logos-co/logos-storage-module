@@ -953,6 +953,25 @@ void StorageModuleImpl::maybeMoveOldData(const json& config) {
         }
     }
 
+    // A rename fails across filesystems: copy the data, then delete the old one.
+    if (ec == std::errc::cross_device_link && !fs::exists(data)) {
+        ec.clear();
+        fs::copy(oldData, data, fs::copy_options::recursive, ec);
+
+        if (ec) {
+            // Delete the partial copy, so the next start can retry.
+            std::error_code cleanup;
+            fs::remove_all(data, cleanup);
+
+            if (cleanup) {
+                fprintf(stderr, "StorageModuleImpl::init: cannot remove the partial copy %s: %s\n",
+                        data.string().c_str(), cleanup.message().c_str());
+            }
+        } else {
+            fs::remove_all(oldData, ec);
+        }
+    }
+
     if (ec) {
         throw std::runtime_error("cannot move " + oldData.string() + " to " + data.string() + ": " + ec.message());
     }

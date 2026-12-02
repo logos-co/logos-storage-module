@@ -106,7 +106,7 @@ sections:
           `loadConfigOrDefault` reads the legacy configuration and migrates it.
           `init` saves the result in the persistence directory. The node is then
           stopped and destroyed, because the next sections call `init`
-          themselves, and `init` needs a module with no node.
+          themselves.
         run: |
           set -eu
           CMD="./logosctl/bin/logosctl --config-dir ./session"

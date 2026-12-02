@@ -127,22 +127,17 @@ sections:
     steps:
       - title: "Start the daemon"
         text: |
-          The module reads and saves its configuration in
-          `$HOME/.logos_storage/config.json`, and `logosctl` starts a storage
-          node with the saved configuration. The tutorial starts the daemon with
-          `HOME` set to `./home` to leave any existing configuration untouched.
-          We save a configuration without `network` first, so the node that
-          the daemon starts doesn't join the public network.
+          The module moves the configuration of an older version from
+          `$HOME/.logos_storage`. The tutorial starts the daemon with `HOME`
+          set to `./home` to leave any existing configuration untouched.
 
           Start logosctl in daemon mode in the background, capturing output to
           `logs.txt`:
         run: |
-          mkdir -p home/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home/.logos_storage/config.json
+          mkdir -p home
           sh -c 'HOME="$PWD/home" ./logosctl/bin/logosctl --config-dir ./session -D > logs.txt 2>&1 &'
         code_block: |
-          mkdir -p home/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home/.logos_storage/config.json
+          mkdir -p home
           HOME="$PWD/home" logosctl --config-dir ./session -D > logs.txt &
         post_text: |
           The `-D` flag starts the daemon. The client subcommands below connect to
@@ -194,25 +189,6 @@ sections:
           - "version"
           - "uploadUrl"
           - "space"
-
-      - title: "Stop and destroy the node the daemon started"
-        text: |
-          The next steps call `init` themselves, and `init` needs a module with
-          no node.
-        run: |
-          set -eu
-          sleep 5
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module stop
-          sleep 2
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module destroy \
-            | jq -e '.result | .error, .success'
-        code_block: |
-          sleep 5
-          logosctl --config-dir ./session call storage_module stop
-          sleep 2
-          logosctl --config-dir ./session call storage_module destroy
-        expect_contains:
-          - "true"
 
       - title: "Write the node configuration"
         text: |

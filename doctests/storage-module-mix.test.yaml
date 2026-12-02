@@ -147,47 +147,27 @@ sections:
         text: |
           Start a `logosctl` daemon for node 1 in the background using dir `session-1` and capturing output to `logs-1.txt`.
 
-          The module reads and saves its configuration in
-          `$HOME/.logos_storage/config.json`, and `logosctl` starts a storage
-          node with the saved configuration. Each daemon gets its own `HOME`,
-          `./home-<id>`. We save a configuration without `network` there
-          first, so the node that the daemon starts doesn't join the public
-          network.
+          The module moves the configuration of an older version from
+          `$HOME/.logos_storage`. Each daemon gets its own `HOME`,
+          `./home-<id>`, to leave any existing configuration untouched.
         run: |
-          mkdir -p home-1/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home-1/.logos_storage/config.json
+          mkdir -p home-1
           sh -c 'HOME="$PWD/home-1" ./logosctl/bin/logosctl --config-dir="$PWD/session-1" -D > logs-1.txt 2>&1 &'
         code_block: |
-          mkdir -p home-1/.logos_storage
-          echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home-1/.logos_storage/config.json
+          mkdir -p home-1
           HOME="$PWD/home-1" logosctl --config-dir=./session-1 -D > logs-1.txt &
 
       - run: "sleep 3"
 
-      - title: "Stop and destroy the node the daemon started"
-        text: |
-          The next step calls `init` itself, and `init` needs a module with no
-          node.
-        run: |
-          set -eu
-          CMD="./logosctl/bin/logosctl --config-dir=$(pwd)/session-1"
-          $CMD module load storage_module
-          sleep 5
-          $CMD call storage_module stop
-          sleep 2
-          $CMD call storage_module destroy | jq -e '.result | .error, .success'
-        code_block: |
-          logosctl --config-dir=./session-1 module load storage_module
-          sleep 5
-          logosctl --config-dir=./session-1 call storage_module stop
-          sleep 2
-          logosctl --config-dir=./session-1 call storage_module destroy
+      - title: "Load the module"
+        run: "./logosctl/bin/logosctl --config-dir=$(pwd)/session-1 module load storage_module"
+        code_block: "logosctl --config-dir=./session-1 module load storage_module"
         expect_contains:
-          - "true"
+          - "storage_module"
 
       - title: "Init and start the node"
         text: |
-          Node 1 can now be initialised from its own configuration and started.
+          Node 1 is initialised from its own configuration and started.
         run: |
           CMD="./logosctl/bin/logosctl --config-dir=$(pwd)/session-1"
           $CMD call storage_module init @config-1.json
@@ -262,49 +242,29 @@ sections:
         text: "One `logosctl` daemon per node, each with its own `--config-dir` and its own `HOME`:"
         run: |
           for id in 2 3 4; do
-            mkdir -p "home-$id/.logos_storage"
-            echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > "home-$id/.logos_storage/config.json"
+            mkdir -p "home-$id"
             HOME="$(pwd)/home-$id" ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
           done
         code_block: |
           for id in 2 3 4; do
-            mkdir -p home-$id/.logos_storage
-            echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home-$id/.logos_storage/config.json
+            mkdir -p home-$id
             HOME="$PWD/home-$id" logosctl --config-dir=./session-$id -D > logs-$id.txt &
           done
 
       - run: "sleep 4"
 
-      - title: "Stop and destroy the nodes the daemons started"
-        text: "As for node 1, `init` needs a module with no node:"
+      - title: "Load the module on nodes 2-4"
         run: |
           set -eu
           for id in 2 3 4; do
             ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" module load storage_module
           done
-          sleep 5
-          for id in 2 3 4; do
-            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" call storage_module stop
-          done
-          sleep 2
-          for id in 2 3 4; do
-            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" call storage_module destroy \
-              | jq -e '.result | .error, .success'
-          done
         code_block: |
           for id in 2 3 4; do
             logosctl --config-dir=./session-$id module load storage_module
           done
-          sleep 5
-          for id in 2 3 4; do
-            logosctl --config-dir=./session-$id call storage_module stop
-          done
-          sleep 2
-          for id in 2 3 4; do
-            logosctl --config-dir=./session-$id call storage_module destroy
-          done
         expect_contains:
-          - "true"
+          - "storage_module"
 
       - title: "Init and start nodes 2-4"
         text: "Initialise from each config, and start each node:"
@@ -397,49 +357,29 @@ sections:
         text: "One `logosctl` daemon per storage node, each with its own `--config-dir` and its own `HOME`:"
         run: |
           for id in 5 6; do
-            mkdir -p "home-$id/.logos_storage"
-            echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > "home-$id/.logos_storage/config.json"
+            mkdir -p "home-$id"
             HOME="$(pwd)/home-$id" ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
           done
         code_block: |
           for id in 5 6; do
-            mkdir -p home-$id/.logos_storage
-            echo '{"config-version": 4, "nat": "extip:127.0.0.1"}' > home-$id/.logos_storage/config.json
+            mkdir -p home-$id
             HOME="$PWD/home-$id" logosctl --config-dir=./session-$id -D > logs-$id.txt &
           done
 
       - run: "sleep 4"
 
-      - title: "Stop and destroy the nodes the daemons started"
-        text: "As for the relays, `init` needs a module with no node:"
+      - title: "Load the module on the storage nodes"
         run: |
           set -eu
           for id in 5 6; do
             ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" module load storage_module
           done
-          sleep 5
-          for id in 5 6; do
-            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" call storage_module stop
-          done
-          sleep 2
-          for id in 5 6; do
-            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" call storage_module destroy \
-              | jq -e '.result | .error, .success'
-          done
         code_block: |
           for id in 5 6; do
             logosctl --config-dir=./session-$id module load storage_module
           done
-          sleep 5
-          for id in 5 6; do
-            logosctl --config-dir=./session-$id call storage_module stop
-          done
-          sleep 2
-          for id in 5 6; do
-            logosctl --config-dir=./session-$id call storage_module destroy
-          done
         expect_contains:
-          - "true"
+          - "storage_module"
 
       - title: "Init and start the storage nodes"
         text: "Initialise from each config, and start each node:"

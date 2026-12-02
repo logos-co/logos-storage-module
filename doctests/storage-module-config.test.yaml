@@ -32,8 +32,7 @@ sections:
     step: true
     text: |
       `logosctl` is both the Logos daemon and its client; `lgpm` installs `.lgx`
-      packages into a modules directory. `logosctl` starts a storage node when
-      the module is loaded, so the session ends by destroying that node.
+      packages into a modules directory.
     steps:
       - title: "Build logosctl"
         run: "nix build 'github:logos-co/logos-logoscore-cli?ref=0.4.0#ctl' --out-link ./logosctl"
@@ -64,10 +63,9 @@ sections:
           of legacy configuration files, which were stored in `$HOME/.logos_storage`,
           work.
 
-          `logosctl` starts the node with the saved configuration. We save one
-          without `network` first, so the node does not join the public
-          network. Its `data-dir` holds one file, to verify that the data are
-          moved too.
+          We save a legacy configuration without `network`, so the node does
+          not join the public network. Its `data-dir` holds one file, to verify
+          that the data are moved too.
         run: |
           set -eu
           # Remove left over
@@ -103,17 +101,26 @@ sections:
         code_block: |
           ln -sfn "$PWD"/session/data/storage_module/* persistence
 
-      - title: "Stop and destroy the node"
+      - title: "Start a node with the saved configuration"
         text: |
-          The next sections call `init` themselves, and `init` needs a module
-          with no node.
+          `loadConfigOrDefault` reads the legacy configuration and migrates it.
+          `init` saves the result in the persistence directory. The node is then
+          stopped and destroyed, because the next sections call `init`
+          themselves, and `init` needs a module with no node.
         run: |
           set -eu
+          CMD="./logosctl/bin/logosctl --config-dir ./session"
+          $CMD call storage_module loadConfigOrDefault | jq -er '.result.value' > saved.json
+          $CMD call storage_module init @saved.json | grep '"result":true'
+          $CMD call storage_module start
           sleep 5
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module stop
+          $CMD call storage_module stop
           sleep 2
-          ./logosctl/bin/logosctl --config-dir ./session call storage_module destroy
+          $CMD call storage_module destroy
         code_block: |
+          logosctl call storage_module loadConfigOrDefault | jq -er '.result.value' > saved.json
+          logosctl call storage_module init @saved.json
+          logosctl call storage_module start
           sleep 5
           logosctl call storage_module stop
           sleep 2

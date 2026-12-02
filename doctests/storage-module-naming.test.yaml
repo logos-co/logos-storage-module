@@ -131,13 +131,10 @@ sections:
       - title: "Start node A's daemon"
         text: |
           Start a `logosctl` daemon for node A in the background, with the `session-a` directory and its output in `logs-a.txt`.
-          Each daemon gets its own `HOME`, `./home-<id>`, to leave any existing configuration untouched.
         run: |
-          mkdir -p home-a
-          sh -c 'HOME="$PWD/home-a" ./logosctl/bin/logosctl --config-dir="$PWD/session-a" -D > logs-a.txt 2>&1 &'
+          sh -c './logosctl/bin/logosctl --config-dir="$PWD/session-a" -D > logs-a.txt 2>&1 &'
         code_block: |
-          mkdir -p home-a
-          HOME="$PWD/home-a" logosctl --config-dir=./session-a -D > logs-a.txt &
+          logosctl --config-dir=./session-a -D > logs-a.txt &
 
       - run: "sleep 3"
 
@@ -197,13 +194,11 @@ sections:
           EOF
 
       - title: "Start node C's daemon"
-        text: "As for A, the daemon gets its own `--config-dir` and its own `HOME`:"
+        text: "As for A, the daemon gets its own `--config-dir`:"
         run: |
-          mkdir -p home-c
-          sh -c 'HOME="$PWD/home-c" ./logosctl/bin/logosctl --config-dir="$PWD/session-c" -D > logs-c.txt 2>&1 &'
+          sh -c './logosctl/bin/logosctl --config-dir="$PWD/session-c" -D > logs-c.txt 2>&1 &'
         code_block: |
-          mkdir -p home-c
-          HOME="$PWD/home-c" logosctl --config-dir=./session-c -D > logs-c.txt &
+          logosctl --config-dir=./session-c -D > logs-c.txt &
 
       - run: "sleep 3"
 

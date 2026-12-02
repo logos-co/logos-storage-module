@@ -146,16 +146,10 @@ sections:
       - title: "Start node 1's daemon"
         text: |
           Start a `logosctl` daemon for node 1 in the background using dir `session-1` and capturing output to `logs-1.txt`.
-
-          The module moves the configuration of an older version from
-          `$HOME/.logos_storage`. Each daemon gets its own `HOME`,
-          `./home-<id>`, to leave any existing configuration untouched.
         run: |
-          mkdir -p home-1
-          sh -c 'HOME="$PWD/home-1" ./logosctl/bin/logosctl --config-dir="$PWD/session-1" -D > logs-1.txt 2>&1 &'
+          sh -c './logosctl/bin/logosctl --config-dir="$PWD/session-1" -D > logs-1.txt 2>&1 &'
         code_block: |
-          mkdir -p home-1
-          HOME="$PWD/home-1" logosctl --config-dir=./session-1 -D > logs-1.txt &
+          logosctl --config-dir=./session-1 -D > logs-1.txt &
 
       - run: "sleep 3"
 
@@ -239,16 +233,14 @@ sections:
         check_file: "config-4.json"
 
       - title: "Start the three daemons"
-        text: "One `logosctl` daemon per node, each with its own `--config-dir` and its own `HOME`:"
+        text: "One `logosctl` daemon per node, each with its own `--config-dir`:"
         run: |
           for id in 2 3 4; do
-            mkdir -p "home-$id"
-            HOME="$(pwd)/home-$id" ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
+            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
           done
         code_block: |
           for id in 2 3 4; do
-            mkdir -p home-$id
-            HOME="$PWD/home-$id" logosctl --config-dir=./session-$id -D > logs-$id.txt &
+            logosctl --config-dir=./session-$id -D > logs-$id.txt &
           done
 
       - run: "sleep 4"
@@ -354,16 +346,14 @@ sections:
         check_file: "config-6.json"
 
       - title: "Start the storage daemons"
-        text: "One `logosctl` daemon per storage node, each with its own `--config-dir` and its own `HOME`:"
+        text: "One `logosctl` daemon per storage node, each with its own `--config-dir`:"
         run: |
           for id in 5 6; do
-            mkdir -p "home-$id"
-            HOME="$(pwd)/home-$id" ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
+            ./logosctl/bin/logosctl --config-dir="$(pwd)/session-$id" -D > "logs-$id.txt" 2>&1 &
           done
         code_block: |
           for id in 5 6; do
-            mkdir -p home-$id
-            HOME="$PWD/home-$id" logosctl --config-dir=./session-$id -D > logs-$id.txt &
+            logosctl --config-dir=./session-$id -D > logs-$id.txt &
           done
 
       - run: "sleep 4"

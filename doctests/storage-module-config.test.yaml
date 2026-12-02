@@ -112,7 +112,7 @@ sections:
           CMD="./logosctl/bin/logosctl --config-dir ./session"
           $CMD call storage_module loadConfigOrDefault | jq -er '.result.value' > saved.json
           $CMD call storage_module init @saved.json | grep '"result":true'
-          $CMD call storage_module start
+          $CMD call storage_module start | grep '"result":true'
           sleep 5
           $CMD call storage_module stop
           sleep 2

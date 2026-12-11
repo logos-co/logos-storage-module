@@ -134,6 +134,8 @@ struct SyncResult {
     bool ok = false;
     std::string message;
     StorageCtx* created = nullptr;
+    // libstorage didn't reply in time: the call may still run.
+    bool timedOut = false;
 };
 
 static SyncResult waitSync(SyncCtx* ctx, int timeoutMs) {
@@ -145,6 +147,7 @@ static SyncResult waitSync(SyncCtx* ctx, int timeoutMs) {
         r.ok = ctx->received && ctx->resultCode == RET_OK;
         r.message = ctx->resultMsg;
         r.created = ctx->created;
+        r.timedOut = !ctx->received;
         shouldDelete = ctx->received;
         if (!shouldDelete) {
             ctx->abandoned.store(true);
@@ -1433,6 +1436,9 @@ std::string StorageModuleImpl::downloadChunksInternal(const std::string& cid, co
         },
         FETCH_MANIFEST_TIMEOUT_MS);
     if (!r.ok) {
+        if (r.timedOut) {
+            downloadCancel(cid);
+        }
         return {};
     }
 
@@ -1528,12 +1534,28 @@ StdLogosResult StorageModuleImpl::nameStopPublishing(const std::string& label) {
     return replyResult(r, {});
 }
 
-StdLogosResult StorageModuleImpl::nameRefresh(const std::string& nameKey) {
+StdLogosResult StorageModuleImpl::nameList() {
+    auto r = syncCallNoArg(storageCtx, storage_ctx_name_list, SYNC_TIMEOUT_MS);
+    if (!r.ok) {
+        return {false, {}, r.message};
+    }
+    try {
+        json list = json::parse(r.message);
+        if (!list.is_array()) {
+            return {false, {}, "Failed to parse the name list."};
+        }
+        return {true, list, ""};
+    } catch (...) {
+        return {false, {}, "Failed to parse the name list."};
+    }
+}
+
+StdLogosResult StorageModuleImpl::nameRefresh(const std::string& nameKey, const std::string& record) {
     if (!storageCtx) {
         return {false, {}, "Storage context not initialized."};
     }
     auto* ctx = new NameCtx(this, &StorageModuleImpl::storageNameRefreshDone, json{{"nameKey", nameKey}}, "");
-    if (storage_ctx_name_refresh(storageCtx, nameKey.c_str(), asyncReply, ctx) != RET_OK) {
+    if (storage_ctx_name_refresh(storageCtx, nameKey.c_str(), record.c_str(), asyncReply, ctx) != RET_OK) {
         return {false, {}, "Failed to send name refresh command."};
     }
     return {true, {}, ""};

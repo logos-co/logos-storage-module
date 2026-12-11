@@ -103,7 +103,9 @@ int storage_ctx_name_publish(const StorageCtx* ctx, const char* label, const cha
                              StorageStrReplyFn onReply, void* userData);
 int storage_ctx_name_stop_publishing(const StorageCtx* ctx, const char* label, StorageStrReplyFn onReply,
                                      void* userData);
-int storage_ctx_name_refresh(const StorageCtx* ctx, const char* nameKey, StorageStrReplyFn onReply, void* userData);
+int storage_ctx_name_list(const StorageCtx* ctx, StorageStrReplyFn onReply, void* userData);
+int storage_ctx_name_refresh(const StorageCtx* ctx, const char* nameKey, const char* record, StorageStrReplyFn onReply,
+                             void* userData);
 int storage_ctx_name_resolve(const StorageCtx* ctx, const char* nameKey, StorageStrReplyFn onReply, void* userData);
 int storage_ctx_name_resolve_key(const StorageCtx* ctx, const char* peerId, const char* label,
                                  StorageStrReplyFn onReply, void* userData);

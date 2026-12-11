@@ -771,6 +771,30 @@ LOGOS_TEST(downloadChunks_cancels_and_emits_done_when_stream_dispatch_fails) {
     delete impl;
 }
 
+LOGOS_TEST(downloadChunks_cancels_the_search_when_download_init_times_out) {
+    auto t = LogosTestContext("storage_module");
+    auto* impl = createInitializedImpl(t);
+
+    t.mockCFunction("storage_ctx_download_init_no_reply").returns(1);
+    LOGOS_ASSERT_FALSE(impl->downloadChunks("QmSomeCid", false, 65536, false, true).success);
+    LOGOS_ASSERT(t.cFunctionCalled("storage_ctx_download_cancel"));
+
+    impl->destroy();
+    delete impl;
+}
+
+LOGOS_TEST(downloadChunks_does_not_cancel_when_download_init_replies_an_error) {
+    auto t = LogosTestContext("storage_module");
+    auto* impl = createInitializedImpl(t);
+
+    t.mockCFunction("storage_ctx_download_init_reply_err").returns(1);
+    LOGOS_ASSERT_FALSE(impl->downloadChunks("QmSomeCid", false, 65536, false, true).success);
+    LOGOS_ASSERT_FALSE(t.cFunctionCalled("storage_ctx_download_cancel"));
+
+    impl->destroy();
+    delete impl;
+}
+
 LOGOS_TEST(download_chunk_after_reply_is_delivered_before_done) {
     logos_test::EventCapture events;
     auto t = LogosTestContext("storage_module");
@@ -902,9 +926,10 @@ LOGOS_TEST(nameRefresh_dispatches_and_emits_the_name_key) {
     auto t = LogosTestContext("storage_module");
     auto* impl = createInitializedImpl(t);
 
-    LOGOS_ASSERT_TRUE(impl->nameRefresh("QmNameKey").success);
+    LOGOS_ASSERT_TRUE(impl->nameRefresh("QmNameKey", "c2lnbmVk").success);
     LOGOS_ASSERT_EQ(storageMockArgs["storage_ctx_name_refresh"]["nameKey"].get<std::string>(),
                     std::string("QmNameKey"));
+    LOGOS_ASSERT_EQ(storageMockArgs["storage_ctx_name_refresh"]["record"].get<std::string>(), std::string("c2lnbmVk"));
 
     auto done = events.all("storageNameRefreshDone");
     LOGOS_ASSERT_EQ(done.size(), static_cast<size_t>(1));
@@ -1011,6 +1036,39 @@ LOGOS_TEST(nameStopPublishing_reports_the_libstorage_error) {
     delete impl;
 }
 
+LOGOS_TEST(nameList_returns_the_published_names) {
+    auto t = LogosTestContext("storage_module");
+    auto* impl = createInitializedImpl(t);
+
+    t.mockCFunction("storage_ctx_name_list")
+        .returns(R"([{"label":"catalog","cid":"QmSomeCid","nameKey":"QmNameKey"}])");
+    StdLogosResult r = impl->nameList();
+
+    LOGOS_ASSERT_TRUE(r.success);
+    LOGOS_ASSERT_TRUE(r.value.is_array());
+    LOGOS_ASSERT_EQ(static_cast<int>(r.value.size()), 1);
+    LOGOS_ASSERT_EQ(r.value[0]["label"].get<std::string>(), std::string("catalog"));
+    LOGOS_ASSERT_EQ(r.value[0]["cid"].get<std::string>(), std::string("QmSomeCid"));
+    LOGOS_ASSERT_EQ(r.value[0]["nameKey"].get<std::string>(), std::string("QmNameKey"));
+
+    impl->destroy();
+    delete impl;
+}
+
+LOGOS_TEST(nameList_reports_the_libstorage_error) {
+    auto t = LogosTestContext("storage_module");
+    auto* impl = createInitializedImpl(t);
+
+    t.mockCFunction("storage_ctx_name_list_reply_err").returns(1);
+    StdLogosResult r = impl->nameList();
+
+    LOGOS_ASSERT_FALSE(r.success);
+    LOGOS_ASSERT_EQ(r.error, std::string("libstorage error: mock failure"));
+
+    impl->destroy();
+    delete impl;
+}
+
 LOGOS_TEST(isNameKey_forwards_the_key) {
     auto t = LogosTestContext("storage_module");
     auto* impl = createInitializedImpl(t);
@@ -1074,7 +1132,7 @@ LOGOS_TEST(name_events_report_the_libstorage_error) {
     t.mockCFunction("storage_ctx_name_resolve_key_reply_err").returns(1);
 
     LOGOS_ASSERT_TRUE(impl->namePublish("catalog", "QmSomeCid", 1).success);
-    LOGOS_ASSERT_TRUE(impl->nameRefresh("QmNameKey").success);
+    LOGOS_ASSERT_TRUE(impl->nameRefresh("QmNameKey", "c2lnbmVk").success);
     LOGOS_ASSERT_TRUE(impl->nameResolve("QmNameKey").success);
     LOGOS_ASSERT_TRUE(impl->nameResolveKey("QmPeer", "catalog").success);
 
@@ -1119,7 +1177,8 @@ LOGOS_TEST(name_calls_fail_without_init_and_emit_no_event) {
 
     LOGOS_ASSERT_FALSE(impl.namePublish("catalog", "QmSomeCid", 1).success);
     LOGOS_ASSERT_FALSE(impl.nameStopPublishing("catalog").success);
-    LOGOS_ASSERT_FALSE(impl.nameRefresh("QmNameKey").success);
+    LOGOS_ASSERT_FALSE(impl.nameList().success);
+    LOGOS_ASSERT_FALSE(impl.nameRefresh("QmNameKey", "c2lnbmVk").success);
     LOGOS_ASSERT_FALSE(impl.nameResolve("QmNameKey").success);
     LOGOS_ASSERT_FALSE(impl.nameResolveKey("QmPeer", "catalog").success);
 

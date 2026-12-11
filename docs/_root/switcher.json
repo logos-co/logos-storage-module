@@ -1,8 +1,12 @@
 [
   {
-    "version": "3.1.1",
-    "url": "https://logos-co.github.io/logos-storage-module/v3.1.1/",
+    "version": "3.2.0",
+    "url": "https://logos-co.github.io/logos-storage-module/v3.2.0/",
     "preferred": true
+  },
+  {
+    "version": "3.1.1",
+    "url": "https://logos-co.github.io/logos-storage-module/v3.1.1/"
   },
   {
     "version": "3.0.2",

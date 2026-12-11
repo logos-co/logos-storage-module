@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; Logos Storage Module 3.1.1 documentation</title>
+    <title>API Reference &#8212; Logos Storage Module 3.2.0 documentation</title>
   
   
   
@@ -39,14 +39,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script src="_static/documentation_options.js?v=796a81b5"></script>
+    <script src="_static/documentation_options.js?v=4f6ddb47"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api_reference';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.1';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://logos-co.github.io/logos-storage-module/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.1.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -57,7 +57,7 @@
     <link rel="prev" title="Logos Storage Module" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="3.1.1" />
+  <meta name="docsearch:version" content="3.2.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -133,7 +133,7 @@
     <img src="_static/logos-logo-dark.png" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">Storage Module 3.1.1</p>
+    <p class="title logo__title">Storage Module 3.2.0</p>
   
 </a></div>
     
@@ -549,7 +549,7 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N17StorageModuleImpl22storageNameRefreshDoneERKNSt6stringE">
 <span id="_CPPv3N17StorageModuleImpl22storageNameRefreshDoneERKNSt6stringE"></span><span id="_CPPv2N17StorageModuleImpl22storageNameRefreshDoneERKNSt6stringE"></span><span id="StorageModuleImpl::storageNameRefreshDone__ssCR"></span><span class="target" id="classStorageModuleImpl_1a60a976268a822e0b67252fae374de637"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">storageNameRefreshDone</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">payload</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17StorageModuleImpl22storageNameRefreshDoneERKNSt6stringE" title="Link to this definition">#</a><br /></dt>
-<dd><p>Emitted when <a class="reference internal" href="#classStorageModuleImpl_1a83603df95a0c845a2ddcd8385fe653ee"><span class="std std-ref">nameRefresh()</span></a> finishes. <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<dd><p>Emitted when <a class="reference internal" href="#classStorageModuleImpl_1aa623610e2d961f174add85ec462f7228"><span class="std std-ref">nameRefresh()</span></a> finishes. <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="err">bool</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"nameKey"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w">   </span><span class="err">s</span><span class="kc">tr</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="w">          </span><span class="c1">// present on failure</span>
@@ -920,9 +920,25 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringE">
-<span id="_CPPv3N17StorageModuleImpl11nameRefreshERKNSt6stringE"></span><span id="_CPPv2N17StorageModuleImpl11nameRefreshERKNSt6stringE"></span><span id="StorageModuleImpl::nameRefresh__ssCR"></span><span class="target" id="classStorageModuleImpl_1a83603df95a0c845a2ddcd8385fe653ee"></span><span class="n"><span class="pre">StdLogosResult</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">nameRefresh</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nameKey</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringE" title="Link to this definition">#</a><br /></dt>
-<dd><p>Read the name record of the name key in the DHT and advertise it again, unchanged, in the background. Any node can refresh any name.</p>
+<dt class="sig sig-object cpp" id="_CPPv4N17StorageModuleImpl8nameListEv">
+<span id="_CPPv3N17StorageModuleImpl8nameListEv"></span><span id="_CPPv2N17StorageModuleImpl8nameListEv"></span><span id="StorageModuleImpl::nameList"></span><span class="target" id="classStorageModuleImpl_1a82369d90cdbcd26a6b6d8906f286a829"></span><span class="n"><span class="pre">StdLogosResult</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">nameList</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17StorageModuleImpl8nameListEv" title="Link to this definition">#</a><br /></dt>
+<dd><p>List the names the node publishes.</p>
+<p>Returns StdLogosResult::value as a JSON array on success, one entry per label: <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"label"</span><span class="p">:</span><span class="w">   </span><span class="err">s</span><span class="kc">tr</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cid"</span><span class="p">:</span><span class="w">     </span><span class="err">s</span><span class="kc">tr</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"nameKey"</span><span class="p">:</span><span class="w"> </span><span class="err">s</span><span class="kc">tr</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</p>
+<p>The method is synchronous. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringERKNSt6stringE">
+<span id="_CPPv3N17StorageModuleImpl11nameRefreshERKNSt6stringERKNSt6stringE"></span><span id="_CPPv2N17StorageModuleImpl11nameRefreshERKNSt6stringERKNSt6stringE"></span><span id="StorageModuleImpl::nameRefresh__ssCR.ssCR"></span><span class="target" id="classStorageModuleImpl_1aa623610e2d961f174add85ec462f7228"></span><span class="n"><span class="pre">StdLogosResult</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">nameRefresh</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nameKey</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">record</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringERKNSt6stringE" title="Link to this definition">#</a><br /></dt>
+<dd><p>Advertise a signed name record of the name key in the DHT, in the background. The node doesn’t keep the name record and doesn’t republish it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">record</span></code> – the signed name record, in base64url. Another key than the node’s key can sign it. The refresh fails when the record is not valid for the name key, when the node holds a newer one, or when the record isn’t stored on any peer.</p>
 <p>This method doesn’t block: its result only says if the command was sent. The <code class="docutils literal notranslate"><a class="reference internal" href="#classStorageModuleImpl_1a60a976268a822e0b67252fae374de637"><span class="std std-ref"><span class="pre">storageNameRefreshDone</span></span></a></code> event carries the outcome. </p>
 </dd></dl>
 
@@ -1089,7 +1105,8 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl12setAdvertiseERKNSt6stringEb"><code class="docutils literal notranslate"><span class="pre">setAdvertise()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl11namePublishERKNSt6stringERKNSt6stringENSt8optionalI7int64_tEE"><code class="docutils literal notranslate"><span class="pre">namePublish()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl18nameStopPublishingERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">nameStopPublishing()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">nameRefresh()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl8nameListEv"><code class="docutils literal notranslate"><span class="pre">nameList()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl11nameRefreshERKNSt6stringERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">nameRefresh()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl11nameResolveERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">nameResolve()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl14nameResolveKeyERKNSt6stringERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">nameResolveKey()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N17StorageModuleImpl9isNameKeyERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">isNameKey()</span></code></a></li>

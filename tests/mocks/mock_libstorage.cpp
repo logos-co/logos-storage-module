@@ -217,6 +217,7 @@ MOCK_CMD(storage_ctx_spr)
 MOCK_CMD(storage_ctx_debug)
 MOCK_CMD(storage_ctx_space)
 MOCK_CMD(storage_ctx_list)
+MOCK_CMD(storage_ctx_name_list)
 MOCK_CMD(storage_ctx_log_level, const char* logLevel, )
 MOCK_CMD(storage_ctx_exists, const char* cid, )
 MOCK_CMD(storage_ctx_delete, const char* cid, )
@@ -315,6 +316,14 @@ int storage_ctx_download_init(const StorageCtx* ctx, const char* cid, uint64_t c
     LOGOS_CMOCK_RECORD("storage_ctx_download_init");
     storageMockArgs["storage_ctx_download_init"] = {
         {"cid", cid}, {"chunkSize", chunkSize}, {"local", local}, {"isPrivate", isPrivate}, {"advertise", advertise}};
+    // "_no_reply" never calls back, like a search that outlives the timeout.
+    if (LOGOS_CMOCK_RETURN(int, "storage_ctx_download_init_no_reply")) {
+        return RET_OK;
+    }
+    if (LOGOS_CMOCK_RETURN(int, "storage_ctx_download_init_reply_err")) {
+        invokeErr(cb, userData);
+        return RET_OK;
+    }
     invokeOk("storage_ctx_download_init", cb, userData);
     return RET_OK;
 }
@@ -359,9 +368,10 @@ int storage_ctx_name_stop_publishing(const StorageCtx* ctx, const char* label, S
     return RET_OK;
 }
 
-int storage_ctx_name_refresh(const StorageCtx* ctx, const char* nameKey, StorageStrReplyFn cb, void* userData) {
+int storage_ctx_name_refresh(const StorageCtx* ctx, const char* nameKey, const char* record, StorageStrReplyFn cb,
+                             void* userData) {
     LOGOS_CMOCK_RECORD("storage_ctx_name_refresh");
-    storageMockArgs["storage_ctx_name_refresh"] = {{"nameKey", nameKey}};
+    storageMockArgs["storage_ctx_name_refresh"] = {{"nameKey", nameKey}, {"record", record}};
     if (LOGOS_CMOCK_RETURN(int, "storage_ctx_name_refresh_reply_err")) {
         invokeErr(cb, userData);
         return RET_OK;

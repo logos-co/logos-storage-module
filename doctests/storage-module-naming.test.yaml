@@ -17,7 +17,7 @@ what_you_learn:
   - How to publish a name with `namePublish`
   - How to resolve a name from its name key with `nameResolve`
   - How to resolve a name from the peer ID and the label with `nameResolveKey`
-  - How any node can refresh a name with `nameRefresh`
+  - How to sign a name record with your own key, and advertise it from any node with `nameRefresh`
   - What `nameStopPublishing` changes, and what it doesn't
 
 prerequisites:
@@ -60,6 +60,16 @@ sections:
         run: "nix build 'github:logos-co/logos-package-manager?ref=0.3.0#cli' -o lgpm"
         check_file: "lgpm/bin/lgpm"
         post_text: "The executable is at `./lgpm/bin/lgpm`."
+
+  - title: "Build the name_record tool"
+    step: true
+    text: |
+      `name_record` signs a name record with a private key, without a node.
+      It comes from the `logos-storage-nim` flake, at tag v0.6.1.
+    steps:
+      - title: "Build name_record"
+        run: "nix build 'git+https://github.com/logos-storage/logos-storage-nim?ref=refs/tags/v0.6.1#name_record' -o name-record"
+        post_text: "The executable is at `./name-record/bin/name_record`."
 
   - title: "Build and install this storage module"
     step: true
@@ -617,20 +627,46 @@ sections:
         expect_contains:
           - "C downloaded the second version"
 
-  - title: "Refresh the name from C"
+  - title: "Advertise a name signed with another key from C"
     step: true
     text: |
-      Any node can refresh any name.
-      A refresh reads the name record in the DHT and advertises it again, unchanged.
+      A CI can publish a name with its own key, without running a node.
+      It signs the name record with `name_record`.
+      Any node then advertises it in the DHT with `nameRefresh`.
+      The node doesn't keep the name record and doesn't republish it.
     steps:
-      - title: "Refresh the name key"
+      - title: "Create the key of the CI"
         text: |
-          With only the name key, C advertises the name record of A again in the DHT.
+          The key is a secp256k1 private key: 64 hexadecimal characters on one line.
+          `name_record` refuses a key file that other users can read.
+        run: |
+          umask 077
+          head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > ci.key
+
+      - title: "Sign a name record for the second dataset CID"
+        text: |
+          `name_record` prints the name key, and the signed name record in base64url.
+          We save them to `ci-name-key.txt` and `ci-record.txt`.
+        run: |
+          set -eu
+          ./name-record/bin/name_record --key-file ci.key --label catalog --cid "$(cat cid-2.txt)" > ci-record.json
+          jq -er '.nameKey' ci-record.json > ci-name-key.txt
+          jq -er '.record' ci-record.json > ci-record.txt
+          cat ci-name-key.txt
+        code_block: |
+          name_record --key-file ci.key --label catalog --cid "$(cat cid-2.txt)" > ci-record.json
+          jq -r '.nameKey' ci-record.json > ci-name-key.txt
+          jq -r '.record' ci-record.json > ci-record.txt
+
+      - title: "Advertise the name record from C"
+        text: |
+          `nameRefresh` takes the name key and the signed name record.
+          Node C checks that the name record is valid for the name key, then advertises it in the DHT.
           The `storageNameRefreshDone` event says if it succeeded.
         run: |
           set -eu
           BEFORE=$(wc -l < events-refresh.txt)
-          ./logosctl/bin/logosctl --config-dir="$(pwd)/session-c" call storage_module nameRefresh "$(cat name-key.txt)" \
+          ./logosctl/bin/logosctl --config-dir="$(pwd)/session-c" call storage_module nameRefresh "$(cat ci-name-key.txt)" "$(cat ci-record.txt)" \
             | jq -e '.result.success'
           for second in $(seq 1 150); do
             [ "$(wc -l < events-refresh.txt)" -gt "$BEFORE" ] && break
@@ -642,10 +678,34 @@ sections:
           fi
           sed -n "$((BEFORE + 1))p" events-refresh.txt | jq '.data.arg0 | fromjson' > refresh.json
           cat refresh.json
-          jq -e --arg key "$(cat name-key.txt)" '.success == true and .nameKey == $key' refresh.json
+          jq -e --arg key "$(cat ci-name-key.txt)" '.success == true and .nameKey == $key' refresh.json
         code_block: |
-          logosctl --config-dir=./session-c call storage_module nameRefresh "$(cat name-key.txt)"
+          logosctl --config-dir=./session-c call storage_module nameRefresh "$(cat ci-name-key.txt)" "$(cat ci-record.txt)"
           tail -n 1 events-refresh.txt | jq '.data.arg0 | fromjson'
+
+      - title: "Resolve the name of the CI"
+        text: |
+          The DHT now has the name record of the CI.
+          `nameResolve` returns the second dataset CID for its name key.
+        run: |
+          set -eu
+          BEFORE=$(wc -l < events-resolve.txt)
+          ./logosctl/bin/logosctl --config-dir="$(pwd)/session-c" call storage_module nameResolve "$(cat ci-name-key.txt)" \
+            | jq -e '.result.success'
+          for second in $(seq 1 150); do
+            [ "$(wc -l < events-resolve.txt)" -gt "$BEFORE" ] && break
+            sleep 1
+          done
+          if [ "$(wc -l < events-resolve.txt)" -le "$BEFORE" ]; then
+            echo "No storageNameResolveDone event after 150 s" >&2
+            exit 1
+          fi
+          sed -n "$((BEFORE + 1))p" events-resolve.txt | jq '.data.arg0 | fromjson' > resolve-ci.json
+          cat resolve-ci.json
+          jq -e --arg cid "$(cat cid-2.txt)" '.success == true and .cid == $cid' resolve-ci.json
+        code_block: |
+          logosctl --config-dir=./session-c call storage_module nameResolve "$(cat ci-name-key.txt)"
+          tail -n 1 events-resolve.txt | jq '.data.arg0 | fromjson'
 
   - title: "Resolve a label A never published"
     step: true

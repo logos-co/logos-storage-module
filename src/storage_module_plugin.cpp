@@ -822,6 +822,25 @@ json withDefaultDataDir(json config, const fs::path& persistencePath) {
     return config;
 }
 
+// A config created at the current version did not go through migrateV4toV5.
+json withDefaultLog(json config, const fs::path& persistencePath) {
+    // Without a persistence directory, the node logs to the output of the host.
+    if (persistencePath.empty()) {
+        return config;
+    }
+
+    if (!config.contains("log-file")) {
+        config["log-file"] = (persistencePath.lexically_normal() / "storage.log").string();
+    }
+
+    if (!config.contains("log-format")) {
+        // The log goes to the log-file, not to the output of the host.
+        config["log-format"] = "none";
+    }
+
+    return config;
+}
+
 } // namespace
 
 // Load the configuration saved on disk.
@@ -1018,6 +1037,7 @@ bool StorageModuleImpl::init(const std::string& cfg) {
 
         try {
             parsed = withDefaultDataDir(parsed, instancePersistencePath());
+            parsed = withDefaultLog(parsed, instancePersistencePath());
             storageConfig = translateNetwork(parsed);
         } catch (const std::exception& e) {
             fprintf(stderr, "StorageModuleImpl::init: invalid config, %s\n", e.what());

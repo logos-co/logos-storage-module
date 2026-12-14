@@ -1908,6 +1908,50 @@ LOGOS_TEST(loadConfigOrDefault_turns_off_the_log_format_of_an_older_config) {
     LOGOS_ASSERT_EQ(out["log-format"].get<std::string>(), std::string("none"));
 }
 
+LOGOS_TEST(init_fills_an_absent_log_file) {
+    auto t = LogosTestContext("storage_module");
+    t.mockCFunction("storage_ctx_create").returns(RET_OK);
+    StorageModuleImpl impl;
+    TempPersistence persistence(impl);
+
+    LOGOS_ASSERT_TRUE(impl.init(json{{"config-version", 6}, {"data-dir", "/tmp/test"}}.dump()));
+
+    LOGOS_ASSERT_EQ(libstorageConfig()["log-file"].get<std::string>(), (persistence.dir / "storage.log").string());
+}
+
+LOGOS_TEST(init_keeps_the_present_log_file) {
+    auto t = LogosTestContext("storage_module");
+    t.mockCFunction("storage_ctx_create").returns(RET_OK);
+    StorageModuleImpl impl;
+    TempPersistence persistence(impl);
+
+    LOGOS_ASSERT_TRUE(impl.init(json{{"data-dir", "/tmp/test"}, {"log-file", "/tmp/test.log"}}.dump()));
+
+    LOGOS_ASSERT_EQ(libstorageConfig()["log-file"].get<std::string>(), std::string("/tmp/test.log"));
+}
+
+LOGOS_TEST(init_turns_off_an_absent_log_format) {
+    auto t = LogosTestContext("storage_module");
+    t.mockCFunction("storage_ctx_create").returns(RET_OK);
+    StorageModuleImpl impl;
+    TempPersistence persistence(impl);
+
+    LOGOS_ASSERT_TRUE(impl.init(json{{"config-version", 6}, {"data-dir", "/tmp/test"}}.dump()));
+
+    LOGOS_ASSERT_EQ(libstorageConfig()["log-format"].get<std::string>(), std::string("none"));
+}
+
+LOGOS_TEST(init_keeps_the_present_log_format) {
+    auto t = LogosTestContext("storage_module");
+    t.mockCFunction("storage_ctx_create").returns(RET_OK);
+    StorageModuleImpl impl;
+    TempPersistence persistence(impl);
+
+    LOGOS_ASSERT_TRUE(impl.init(json{{"data-dir", "/tmp/test"}, {"log-format", "json"}}.dump()));
+
+    LOGOS_ASSERT_EQ(libstorageConfig()["log-format"].get<std::string>(), std::string("json"));
+}
+
 LOGOS_TEST(init_config_is_not_migrated_again_on_load) {
     auto t = LogosTestContext("storage_module");
     t.mockCFunction("storage_ctx_create").returns(RET_OK);
@@ -1932,7 +1976,9 @@ LOGOS_TEST(init_fails_on_a_mistyped_mix_enabled) {
 LOGOS_TEST(init_persists_the_config_it_was_given) {
     auto t = LogosTestContext("storage_module");
     t.mockCFunction("storage_ctx_create").returns(RET_OK);
-    const std::string config = json{{"config-version", 3}, {"data-dir", "/tmp/test"}}.dump();
+    const std::string config =
+        json{{"config-version", 3}, {"data-dir", "/tmp/test"}, {"log-file", "/tmp/test.log"}, {"log-format", "json"}}
+            .dump();
     StorageModuleImpl impl;
     TempPersistence persistence(impl);
 

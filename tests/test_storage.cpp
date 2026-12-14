@@ -1908,6 +1908,26 @@ LOGOS_TEST(loadConfigOrDefault_turns_off_the_log_format_of_an_older_config) {
     LOGOS_ASSERT_EQ(out["log-format"].get<std::string>(), std::string("none"));
 }
 
+LOGOS_TEST(loadConfigOrDefault_fills_the_log_file_of_a_current_config) {
+    auto t = LogosTestContext("storage_module");
+    StorageModuleImpl impl;
+    TempPersistence persistence(impl);
+    persistence.writeConfig(json{{"config-version", 6}}.dump());
+
+    const json out = json::parse(impl.loadConfigOrDefault().value.get<std::string>());
+
+    LOGOS_ASSERT_EQ(out["log-file"].get<std::string>(), (persistence.dir / "storage.log").string());
+}
+
+LOGOS_TEST(loadConfigOrDefault_turns_off_the_log_format_of_a_current_config) {
+    auto t = LogosTestContext("storage_module");
+    StorageModuleImpl impl;
+
+    const json out = migrated(impl, json{{"config-version", 6}});
+
+    LOGOS_ASSERT_EQ(out["log-format"].get<std::string>(), std::string("none"));
+}
+
 LOGOS_TEST(init_fills_an_absent_log_file) {
     auto t = LogosTestContext("storage_module");
     t.mockCFunction("storage_ctx_create").returns(RET_OK);

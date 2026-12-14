@@ -32,7 +32,7 @@ class StorageModuleImpl : public LogosModuleContext {
     /// that the host gives to the module. It is migrated
     /// to this module version using its `config-version`. Depending on the updates
     /// of logos-storage-nim, some options can be removed or replaced with new ones.
-    /// The data-dir is then filled in as init() does.
+    /// The data-dir, `log-file` and `log-format` are then filled in as init() does.
     /// An unknown `network` is reported as an error.
     ///
     /// Call it before init() and pass its result to init(): init() does not

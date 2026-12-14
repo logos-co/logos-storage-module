@@ -1009,7 +1009,10 @@ StdLogosResult StorageModuleImpl::loadConfigOrDefault() {
         // Throws when the network is unknown.
         translateNetwork(migrated);
 
-        return {true, withDefaultDataDir(migrated, instancePersistencePath()).dump(), ""};
+        migrated = withDefaultDataDir(migrated, instancePersistencePath());
+        migrated = withDefaultLog(migrated, instancePersistencePath());
+
+        return {true, migrated.dump(), ""};
     } catch (const std::exception& e) {
         return {false, {}, std::string("Invalid configuration: ") + e.what()};
     }

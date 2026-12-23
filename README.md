@@ -134,6 +134,8 @@ Storage Module has different usages:
 
 The module keeps `config.json`, `storage.log` and `data/` in the persistence
 directory that the host gives it. `<id>` is the id of the module instance.
+By default, the node writes its log in `storage.log` in this directory, not
+to the output of the host.
 
 | Host | Platform | Persistence directory |
 |---|---|---|

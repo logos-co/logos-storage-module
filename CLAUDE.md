@@ -8,8 +8,11 @@
   `start()`. libp2p does not support restarting a `Switch`: the node comes
   back broken.
 - A change to the saved config is a new `migrateVNtoVN+1` step in
-  `src/storage_module_plugin.cpp`, with a `configVersion` bump. The option
-  names and defaults follow `conf.nim` in `logos-storage-nim`. The defaults
+  `src/storage_module_plugin.cpp`, with a `configVersion` bump. A default
+  that the module fills when a key is absent is not a migration and needs no
+  `configVersion` bump. `withDefaultDataDir` and `withDefaultLog` fill
+  `data-dir`, `log-file` and `log-format` this way, in `init` and in
+  `loadConfigOrDefault`. The option names and defaults follow `conf.nim` in `logos-storage-nim`. The defaults
   table in `docs/index.rst` follows them too. `network` is the exception:
   libstorage does not know it, its presets live in `network-presets.json`.
   `data-dir`, `log-file` and `log-format` are exceptions too: the module

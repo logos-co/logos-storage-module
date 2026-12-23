@@ -351,9 +351,13 @@ class StorageModuleImpl : public LogosModuleContext {
     ///
     /// Returns StdLogosResult::value as the session ID (= CID) on success.
     ///
-    /// The method is asynchronous; progress is signalled via the
+    /// The transfer is asynchronous; progress is signalled via the
     /// `storageDownloadProgress` event (throttled to at most one event per %
     /// point) and completion via the `storageDownloadDone` event.
+    ///
+    /// The call itself returns only once the manifest is found and the download
+    /// is set up. Each of the two can take up to 30 seconds, so give the call a
+    /// timeout of more than 60 seconds.
     StdLogosResult downloadToUrl(const std::string& cid, const std::string& filePath, bool local, int64_t chunkSize,
                                  bool isPrivate, bool advertise);
 
@@ -370,9 +374,12 @@ class StorageModuleImpl : public LogosModuleContext {
     ///    also requires setting `advertise=false`.
     /// Returns StdLogosResult::value as the session ID (= CID) on success.
     ///
-    /// The method is asynchronous; each chunk is delivered via the
+    /// The transfer is asynchronous; each chunk is delivered via the
     /// `storageDownloadProgress` event (one event per chunk, not throttled) and
     /// completion via the `storageDownloadDone` event.
+    ///
+    /// The call itself returns only once the download is set up, which can take
+    /// up to 30 seconds.
     StdLogosResult downloadChunks(const std::string& cid, bool local, int64_t chunkSize, bool isPrivate,
                                   bool advertise);
 
@@ -573,6 +580,8 @@ class StorageModuleImpl : public LogosModuleContext {
     void storageConnect(const std::string& payload);
 
     /// Emitted as uploadUrl() or uploadChunk() upload data.
+    /// `bytes` counts the data since the previous event, not the running total:
+    /// add the values up to get the progress.
     /// @code{.json}
     /// {
     ///   "success":   bool,
@@ -596,6 +605,8 @@ class StorageModuleImpl : public LogosModuleContext {
     void storageUploadDone(const std::string& payload);
 
     /// Emitted as downloadToUrl() or downloadChunks() receive data.
+    /// `bytes` counts the data since the previous event, not the running total:
+    /// add the values up to get the progress.
     /// @code{.json}
     /// {
     ///   "success":   true,

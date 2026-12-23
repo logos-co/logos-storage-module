@@ -1996,9 +1996,11 @@ LOGOS_TEST(init_fails_on_a_mistyped_mix_enabled) {
 LOGOS_TEST(init_persists_the_config_it_was_given) {
     auto t = LogosTestContext("storage_module");
     t.mockCFunction("storage_ctx_create").returns(RET_OK);
-    const std::string config =
-        json{{"config-version", 3}, {"data-dir", "/tmp/test"}, {"log-file", "/tmp/test.log"}, {"log-format", "json"}}
-            .dump();
+    const std::string config = json{
+        {"config-version", 3},
+        {"data-dir", "/tmp/test"},
+        {"log-file", "/tmp/test.log"},
+        {"log-format", "json"}}.dump();
     StorageModuleImpl impl;
     TempPersistence persistence(impl);
 
